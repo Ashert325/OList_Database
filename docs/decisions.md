@@ -77,3 +77,13 @@ C: Stage all rows as they are
 **Chosen:** A
 **Why:** Really it is because it is the simplest options and I am not really losing anything and plus it really isn't necessary in the first version of the model.
 **Tradeoff accepted:** If in the case a customer distance/delivery analysis is required, option B can be built in. 
+
+## 2026-12-04: Orders which never arrived
+
+**Context:** In the fact delivery orders table there are just under 3000 orders that have no delivery date due to either being cancelled, unavailable or still in transit.
+**Options considered:**
+A: Set is_late as 0 for these orders which would count as "on time"
+B: Leave is_late as blank
+**Chosen:** B
+**Why:** Leaving it as blank allows for a more unbiased value in the case analysts require the average of orders that can be judged as either late or not.
+**Tradeoff accepted:** It would be simpler and probably easier to set it a 0 and then let the analysts decide on how they would want to handle these entries.
