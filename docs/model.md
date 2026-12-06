@@ -10,7 +10,7 @@ fct_order_delivery:
 Grain: one row per order
 Key: order_id 
 Measures: Days_to_Deliver, Days_late, is_late
-Dimension keys: customer_id, purchase_date
+Dimension keys: customer_unique_id, purchase_date
 Source: purchase_date, Days_to_Deliver = Delivered_To_Customer_At - Purchased_At, 
 Days_Late = cast(delivered_to_customer_at as date) - Estimated_Delivery_At, 
 is_late = 1 if days_late > 0, 0 if days_late <= 0, blank if not delivered
