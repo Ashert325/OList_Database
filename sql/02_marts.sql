@@ -63,3 +63,13 @@ create or replace table marts.fct_order_delivery as
         end as is_late
     from staging.stg_orders o
     left join staging.stg_customers c on o.customer_id = c.customer_id;
+
+create or replace table marts.dim_customers as
+select
+    c.customer_unique_id,
+    c.Zip_Code_Prefix,
+    c.State
+from staging.stg_customers c
+join staging.stg_orders o
+    on c.customer_id = o.customer_id
+qualify row_number() over (partition by c.customer_unique_id order by o.Purchase_At desc) = 1;
