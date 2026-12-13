@@ -1,13 +1,13 @@
 create schema if not exists marts;
 
-create or replace view marts.dim_sellers as
+create or replace table marts.dim_sellers as
     select
                 seller_id,
                 seller_zip_code_prefix as Zip_Code_Prefix,
                 upper(seller_state) as State
-            from raw.sellers;
+            from staging.stg_sellers;
 
-create or replace view marts.dim_date as
+create or replace table marts.dim_date as
 select
     cast(d as date) as date,
     year(d) as year,
@@ -19,3 +19,19 @@ select
     dayname(d) as day_name,
     isodow(d) in (6,7) as is_weekend
 from generate_series(date '2016-09-01', date '2018-12-31', interval 1 day) as t(d);
+
+create or replace table marts.dim_products as
+    select
+        p.product_id,
+        coalesce(p.Category_Name, p.Category_Name) as category_name,
+        coalesce(t.Category_Name_English, p.Category_Name) as category_name_english,
+        p.Name_Length as product_name_length,
+        p.Description_Length as product_description_length,
+        p.Photos_Qty as product_photos_qty,
+        p.Weight_g as product_weight_g,
+        p.Length_cm as product_length_cm,
+        p.Height_cm as product_height_cm,
+        p.Width_cm as product_width_cm
+    from staging.stg_products p
+    left join staging.stg_category_translation t
+    on p.Category_Name = t.Category_Name;
