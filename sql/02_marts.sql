@@ -23,8 +23,8 @@ from generate_series(date '2016-09-01', date '2018-12-31', interval 1 day) as t(
 create or replace table marts.dim_products as
     select
         p.product_id,
-        coalesce(p.Category_Name, p.Category_Name) as category_name,
-        coalesce(t.Category_Name_English, p.Category_Name) as category_name_english,
+        coalesce(p.Category_Name,'unknown') as category_name,
+        coalesce(t.Category_Name_English, p.Category_Name, 'unknown') as category_name_english,
         p.Name_Length as product_name_length,
         p.Description_Length as product_description_length,
         p.Photos_Qty as product_photos_qty,
@@ -35,3 +35,13 @@ create or replace table marts.dim_products as
     from staging.stg_products p
     left join staging.stg_category_translation t
     on p.Category_Name = t.Category_Name;
+
+create or replace table marts.dim_customers as
+select
+    c.customer_unique_id,
+    c.Zip_Code_Prefix,
+    c.State
+from staging.stg_customers c
+join staging.stg_orders o
+    on c.customer_id = o.customer_id
+qualify row_number() over (partition by c.customer_unique_id order by o.Purchase_At desc) = 1;

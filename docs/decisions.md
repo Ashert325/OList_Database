@@ -87,3 +87,14 @@ B: Leave is_late as blank
 **Chosen:** B
 **Why:** Leaving it as blank allows for a more unbiased value in the case analysts require the average of orders that can be judged as either late or not.
 **Tradeoff accepted:** It would be simpler and probably easier to set it a 0 and then let the analysts decide on how they would want to handle these entries.
+
+## 2026-12-13: One address per customer in dim_customers
+
+**Context:** dim_customers has one row per person (customer_unique_id). 2,997 people ordered more than once, 252 of them used different addresses on different orders. One row can only hold one address.
+**Options considered:**
+A: Using the address from their most recent order
+B: Used the address from their first order
+C: Keep one row per customer_id instead (one per order), so every order keeps its own address
+**Chosen:** A
+**Why:** To find out where the customer would currently be living, it would be best to look at the most recent order as this would be their current address.
+**Tradeoff accepted:** for some people with the older orders, these orders would now show the latest address compared where that order previously went, so some state level delivery figures may be slightly skewed.
