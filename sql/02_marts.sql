@@ -2,10 +2,10 @@ create schema if not exists marts;
 
 create or replace table marts.dim_sellers as
     select
-                seller_id,
-                seller_zip_code_prefix as Zip_Code_Prefix,
-                upper(seller_state) as State
-            from staging.stg_sellers;
+        seller_id,
+        Zip_Code_Prefix,
+        State
+    from staging.stg_sellers;
 
 create or replace table marts.dim_date as
 select
@@ -23,7 +23,7 @@ from generate_series(date '2016-09-01', date '2018-12-31', interval 1 day) as t(
 create or replace table marts.dim_products as
     select
         p.product_id,
-        coalesce(p.Category_Name,'unknown') as category_name,
+        coalesce(p.Category_Name, 'unknown') as category_name,
         coalesce(t.Category_Name_English, p.Category_Name, 'unknown') as category_name_english,
         p.Name_Length as product_name_length,
         p.Description_Length as product_description_length,
@@ -49,12 +49,3 @@ create or replace table marts.fct_order_items as
     from staging.stg_order_items i
     join staging.stg_orders o on o.order_id = i.order_id
     join staging.stg_customers c on o.customer_id = c.customer_id;
-create or replace table marts.dim_customers as
-select
-    c.customer_unique_id,
-    c.Zip_Code_Prefix,
-    c.State
-from staging.stg_customers c
-join staging.stg_orders o
-    on c.customer_id = o.customer_id
-qualify row_number() over (partition by c.customer_unique_id order by o.Purchase_At desc) = 1;
