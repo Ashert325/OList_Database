@@ -36,6 +36,19 @@ create or replace table marts.dim_products as
     left join staging.stg_category_translation t
     on p.Category_Name = t.Category_Name;
 
+create or replace table marts.fct_order_items as
+    select
+        o.order_id,
+        i.order_item_id,
+        i.product_id,
+        i.seller_id,
+        c.customer_unique_id,
+        cast(o.Purchase_At as date) as purchase_date,
+        i.freight_value as item_freight_value,
+        i.price as item_price
+    from staging.stg_order_items i
+    join staging.stg_orders o on o.order_id = i.order_id
+    join staging.stg_customers c on o.customer_id = c.customer_id;
 create or replace table marts.dim_customers as
 select
     c.customer_unique_id,
