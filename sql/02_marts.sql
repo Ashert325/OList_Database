@@ -54,15 +54,17 @@ create or replace table marts.fct_order_delivery as
     select
         o.order_id,
         c.customer_unique_id,
-        date_diff('days', o.Purchase_At, o.Delivered_To_Customer_At) as days_to_delivery,
-        cast(o.Delivered_To_Customer_At as date) - Estimated_Delivery_At as days_late,
+        cast(o.Purchase_At as date) as purchase_date,
+        date_diff('day', o.Purchase_At, o.Delivered_To_Customer_At) as days_to_deliver,
+        cast(o.Delivered_To_Customer_At as date) - o.Estimated_Delivery_At as days_late,
         case
             when days_late > 0 then 1
             when days_late <= 0 then 0
             else null
         end as is_late
     from staging.stg_orders o
-    left join staging.stg_customers c on o.customer_id = c.customer_id;
+    left join staging.stg_customers c
+        on o.customer_id = c.customer_id;
 
 create or replace table marts.dim_customers as
 select
