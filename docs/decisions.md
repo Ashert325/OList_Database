@@ -1,19 +1,5 @@
 # Decisions Log
 
-Every modelling decision: what I chose, what else I considered, and why. Newest at the bottom.
-
-<!-- Template: copy this block for each new decision
-
-## YYYY-MM-DD: Decision title
-
-**Context:** what prompted the decision
-**Options considered:** A, B, C
-**Chosen:** B
-**Why:** the reasoning
-**Tradeoff accepted:** what choosing B costs
-
--->
-
 ## 2026-11-10: Loading raw data as text
 
 **Context:** when extracting data from a csv file, the columns aren't assigned any data types
@@ -98,3 +84,24 @@ C: Keep one row per customer_id instead (one per order), so every order keeps it
 **Chosen:** A
 **Why:** To find out where the customer would currently be living, it would be best to look at the most recent order as this would be their current address.
 **Tradeoff accepted:** for some people with the older orders, these orders would now show the latest address compared where that order previously went, so some state level delivery figures may be slightly skewed.
+
+## 2026-12-19: Labelling products with no category as 'unknown'
+
+**Context:** 610 of the 32,951 products have no category in the source data.
+**Options considered:**
+A: Leave the category blank
+B: Label them as 'unknown'
+**Chosen:** B
+**Why:** Blanks are easy to miss in a report, so we use 'unknown' as it shows up as its own group that anyone can see and filter on. I did this in the marts layer because staging is only for cleaning the data, not for business rules like this.
+**Tradeoff accepted:** 'unknown' now looks like a real category, so anyone counting categories needs to leave it out.
+
+## 2026-12-19: Using the Portuguese name for untranslated categories
+
+**Context:** 13 products sit in 2 categories that have no English translation.
+**Options considered:**
+A: Keep the Portuguese category name
+B: Write the two translations myself
+C: Label them as 'unknown'
+**Chosen:** A
+**Why:** It happens automatically and keeps the real category name. Labelling them 'unknown' would hide a name we actually know, and writing my own translations means more manual work for me.
+**Tradeoff accepted:** The English category column now mixes two languages for these 13 products.
