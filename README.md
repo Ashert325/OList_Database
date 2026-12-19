@@ -35,7 +35,7 @@ Description: The goal here is to test our tables for any empty keys, make sure t
 
 # What was found:
 
-1) Joining payments table to order items increases total: This is because each payment row from the payment table is repeated once per item therefore the fact table was designed so this doesn't happen. The payement total which should be 16 million gave an inflated value of 20.3 million due to the join.
+1) Joining payments table to order items increases total: This is because each payment row from the payment table is repeated once per item therefore the fact table was designed so this doesn't happen. The payment total which should be 16 million gave an inflated value of 20.3 million due to the join.
 
 2) 610 products were not assigned a category in dim_products and therefore these blanks were labelled as 'unknown' in the marts layer.
 
