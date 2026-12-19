@@ -1,28 +1,64 @@
 # Olist Dimensional Model
 
-A Kimball-style star schema built on the Brazilian E-Commerce Public Dataset by Olist, using SQL and DuckDB.
+This is a dataset of E-commerce data in Brazil from 2016 to 2018, using this data I built a star schema using DuckDB and SQL through VS Code.
 
-## Purpose
+# Model
 
-A portfolio project to practise and demonstrate dimensional modelling: choosing business processes, declaring grain, designing conformed dimensions, and building transaction and accumulating-snapshot fact tables. Later phases add data tests and a dbt version.
+```mermaid
+erDiagram
+    dim_customers ||--o{ fct_order_items : "customer_unique_id"
+    dim_products  ||--o{ fct_order_items : "product_id"
+    dim_sellers   ||--o{ fct_order_items : "seller_id"
+    dim_date      ||--o{ fct_order_items : "purchase_date"
+    dim_customers ||--o{ fct_order_delivery : "customer_unique_id"
+    dim_date      ||--o{ fct_order_delivery : "purchase_date"
+```
 
-## Data
+# How it was built
 
-- **Source:** [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (Kaggle)
-- **Licence:** CC BY-NC-SA 4.0. Dataset by Olist.
-- **Scope:** ~100k orders from 2016 to 2018, across nine linked tables
+Raw Layer
+File Name: 00_load_raw.sql
+Description: Here is where the raw data is loaded, essentially where the nine CSVs are called. Also as a additional note most data/columns when called first is by default set as text. In the next layer is where we spend some time reviewing and making changes to that.
 
-Raw data is not committed. To reproduce, download the dataset from Kaggle and unzip the CSVs into `data/raw/`.
+Staging Layer
+File Name: 01_staging.sql
+Description: Here lies a cleaned up view of all the tables, casting the correct data type and more accurate column names.
 
-## Roadmap
+Marts Layer
+File Name: 02_marts.sql
+Description: Now from the staging layer, we join the tables together and build the model like a star schema with fact and dimension tables.
 
-- [x] Repository set up
-- [ ] Bus matrix and grain statements
-- [ ] Star schema in SQL on DuckDB
-- [ ] Entity-relationship diagram
-- [ ] Data tests
-- [ ] dbt version
+Test Layer
+File Name: 03_tests.sql
+Description: The goal here is to test our tables for any empty keys, make sure that some of them truly are unique and that every fact table/row is joined to its' corresponding dimension
 
-## Design decisions
 
-Every modelling choice, the alternatives considered and the reasoning are logged in [`docs/decisions.md`](docs/decisions.md).
+# What was found:
+
+1) Joining payments table to order items increases total: This is becuase each payment row from the payment table is repeated once per item therefore the fact table was designed so this doesn't happen. The payement total originally was 20.3 million now came to 16 million after accounting for duplicates.
+
+2) 610 products were no assigned a category and therefore these blanks were labelled as 'unknown' in the staging phase.
+
+3) Around 6,500 of the 96,000 orders arrived late or 6.8% of the total orders arrived after the assumed delivery date.
+
+4) Since most customers ordered more than once which can be told through the joining of the customer and order table, I found that around 250 of these customers had changed addresses therefore the desicion I made was to only keep in mind the most recent address in dim_customers.
+  
+# Design Decisions
+If you would also like to see any of the decisions I made when making a choice on what to change about the data set, these will be included within docs/decisions.md. Grain statements(which are more so for my sake to understand the grain of each table)are in docs/grain.md and the model design(which is just the blueprint for the star schema I built in the marts file) in docs/model.md.
+
+# How to run it
+
+1. Install DuckDB.
+
+2. Download the Olist dataset from Kaggle and unzip the CSVs into data/raw/.
+
+3. From the project folder, run:
+
+duckdb -f sql/00_load_raw.sql data/olist.duckdb
+duckdb -f sql/01_staging.sql data/olist.duckdb
+duckdb -f sql/02_marts.sql data/olist.duckdb
+duckdb -f sql/03_tests.sql data/olist.duckdb
+
+
+# Data Licence
+[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0. Raw data is not committed to this repository.
