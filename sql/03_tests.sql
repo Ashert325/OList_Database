@@ -86,7 +86,8 @@ where d.date is null;
 
 select f.order_id, f.customer_unique_id
 from marts.fct_order_delivery f
-left join marts.dim_customers d on f.customer_unique_id = d.customer_unique_id;
+left join marts.dim_customers d on f.customer_unique_id = d.customer_unique_id
+where d.customer_unique_id is null;
 
 
 select f.order_id, f.purchase_date
