@@ -37,7 +37,7 @@ Description: The goal here is to test our tables for any empty keys, make sure t
 
 1) Joining payments table to order items increases total: This is because each payment row from the payment table is repeated once per item therefore the fact table was designed so this doesn't happen. The payment total which should be 16 million gave an inflated value of 20.3 million due to the join.
 
-2) 610 products were not assigned a category in dim_products and 13 products were in non-English catergories. Therefore the blanks were labelled as 'unknown' and the non-English categories were labelled 'Portuguese name' in the marts layer, more information about why this was done is again mentioned in docs/decisions.md.
+2) 610 products were not assigned a category in dim_products and 13 products were in non-English categories. Therefore the blanks were labelled as 'unknown' and the non-English categories were labelled as their Portuguese name in the marts layer, more information about why this was done is again mentioned in docs/decisions.md.
 
 3) Around 6,500 of the 96,000 orders arrived late or 6.8% of the delivered orders arrived after the assumed delivery date.
 
